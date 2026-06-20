@@ -14,8 +14,10 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 
@@ -30,12 +32,20 @@ public class MockAnnotationTest {
 
     @Autowired
     StudentGrades studentGrades;
-
+/*
     @Mock
     private ApplicationDao applicationDao;
 
     @InjectMocks
     private ApplicationService applicationService;
+*/
+
+    @MockitoBean
+    private ApplicationDao applicationDao;
+
+    @Autowired
+    private ApplicationService applicationService;
+
 
     @BeforeEach
     void beforeEach(){
@@ -61,6 +71,29 @@ public class MockAnnotationTest {
         //verify(applicationDao, Mockito.times(3)).addGradeResultsForSingleClass(studentGrades.getMathGradeResults());
         verify(applicationDao, times(1)).
                 addGradeResultsForSingleClass(studentGrades.getMathGradeResults());
+    }
+
+    @DisplayName("Find grade point average")
+    @Test
+    public void assertEqualsFindGPA(){
+        when(applicationDao.findGradePointAverage(studentGrades.getMathGradeResults()))
+                .thenReturn(14.75);
+
+        assertEquals(14.75, applicationService.
+                findGradePointAverage(collegeStudent1.getStudentGrades().getMathGradeResults()));
+    }
+
+    @DisplayName("Not Null")
+    @Test
+    public void testAssertNotNull(){
+
+        when(applicationDao.checkNull(studentGrades.getMathGradeResults()))
+                .thenReturn(true);
+
+        assertNotNull(applicationService.checkNull(collegeStudent1.getStudentGrades().getMathGradeResults()),
+                "should not be null"
+        );
+
     }
 
 }
