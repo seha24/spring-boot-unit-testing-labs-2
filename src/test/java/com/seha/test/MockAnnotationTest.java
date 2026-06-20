@@ -16,8 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 
@@ -93,7 +92,41 @@ public class MockAnnotationTest {
         assertNotNull(applicationService.checkNull(collegeStudent1.getStudentGrades().getMathGradeResults()),
                 "should not be null"
         );
+    }
 
+    @DisplayName("Throw runtime exception")
+    @Test
+    public void throwRuntimeException(){
+        CollegeStudent collegeStudent1 = (CollegeStudent) context.getBean("collegeStudent");
+
+        doThrow(new RuntimeException()).when(applicationDao).checkNull(collegeStudent1);
+
+        assertThrows(RuntimeException.class, ()-> {
+            applicationService.checkNull(collegeStudent1);
+        });
+
+        verify(applicationDao, times(1)).
+                checkNull(collegeStudent1);
+    }
+
+
+    @DisplayName("Multiple stubbing")
+    @Test
+    public void stubbingConsecutiveCalls(){
+        CollegeStudent collegeStudent1 = (CollegeStudent) context.getBean("collegeStudent");
+
+        String message1 = "after the first call, we won't throw exception anymore";
+        when(applicationDao.checkNull(collegeStudent1))
+                .thenThrow(new RuntimeException()).thenReturn(message1);
+
+        assertThrows(RuntimeException.class, ()-> {
+            applicationService.checkNull(collegeStudent1);
+        });
+
+        assertEquals(message1, applicationService.checkNull(collegeStudent1));
+
+        verify(applicationDao, times(2)).
+                checkNull(collegeStudent1);
     }
 
 }
